@@ -7,7 +7,6 @@ import os
 import shutil
 import sys
 import tempfile
-import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -31,10 +30,26 @@ def download_model(dest: Path | None = None, url: str = MODEL_URL, sha256: str |
         zpath = Path(tmp) / "model.zip"
         print(f"downloading {url}", file=sys.stderr)
         h = hashlib.sha256()
-        with urllib.request.urlopen(url) as r, zpath.open("wb") as f:
-            while chunk := r.read(1 << 20):
-                h.update(chunk)
-                f.write(chunk)
+        with zpath.open("wb") as f:
+            if url.startswith("file:"):  # local file (tests, offline mirrors)
+                from urllib.request import url2pathname
+                from urllib.parse import urlparse
+
+                data = Path(url2pathname(urlparse(url).path)).read_bytes()
+                h.update(data)
+                f.write(data)
+            else:
+                # httpx bundles certifi's CA store, which avoids the SSL failures that
+                # Python's urllib hits on some Windows machines
+                import httpx
+
+                with httpx.stream("GET", url, follow_redirects=True, timeout=60) as r:
+                    if r.status_code == 404:
+                        raise RuntimeError(f"model not found at {url} (has the release been published?)")
+                    r.raise_for_status()
+                    for chunk in r.iter_bytes(1 << 20):
+                        h.update(chunk)
+                        f.write(chunk)
         if sha256 and h.hexdigest() != sha256:
             raise RuntimeError(f"checksum mismatch for {url}: got {h.hexdigest()}")
         out = Path(tmp) / "x"
