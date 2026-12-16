@@ -1,0 +1,125 @@
+type 2 diabetes
+type 1 diabetes
+diabetes
+hypertension
+high blood pressure
+asthma
+COPD
+chronic obstructive pulmonary disease
+HIV
+HIV/AIDS
+hepatitis B
+hepatitis C
+tuberculosis
+malaria
+sickle cell disease
+sickle cell anaemia
+breast cancer
+prostate cancer
+lung cancer
+colon cancer
+cervical cancer
+leukemia
+lymphoma
+melanoma
+depression
+major depressive disorder
+anxiety
+generalized anxiety disorder
+bipolar disorder
+schizophrenia
+PTSD
+post-traumatic stress disorder
+ADHD
+autism
+autism spectrum disorder
+OCD
+anorexia nervosa
+bulimia
+insomnia
+sleep apnea
+epilepsy
+migraine
+multiple sclerosis
+Parkinson's disease
+Alzheimer's disease
+dementia
+stroke
+heart failure
+congestive heart failure
+coronary artery disease
+atrial fibrillation
+arrhythmia
+angina
+myocardial infarction
+heart attack
+high cholesterol
+hyperlipidemia
+chronic kidney disease
+kidney failure
+end-stage renal disease
+cirrhosis
+fatty liver disease
+Crohn's disease
+ulcerative colitis
+IBS
+irritable bowel syndrome
+celiac disease
+GERD
+acid reflux
+peptic ulcer
+pancreatitis
+gallstones
+hypothyroidism
+hyperthyroidism
+Hashimoto's thyroiditis
+Graves' disease
+PCOS
+polycystic ovary syndrome
+endometriosis
+infertility
+erectile dysfunction
+lupus
+rheumatoid arthritis
+osteoarthritis
+osteoporosis
+gout
+fibromyalgia
+psoriasis
+eczema
+chlamydia
+gonorrhea
+syphilis
+herpes
+genital herpes
+HPV
+COVID-19
+long COVID
+pneumonia
+bronchitis
+anemia
+iron deficiency anemia
+hemophilia
+glaucoma
+cataracts
+macular degeneration
+hearing loss
+obesity
+alcohol use disorder
+opioid use disorder
+substance use disorder
+gestational diabetes
+preeclampsia
+Down syndrome
+cystic fibrosis
+muscular dystrophy
+ALS
+cerebral palsy
+sepsis
+deep vein thrombosis
+pulmonary embolism
+kidney stones
+UTI
+urinary tract infection
+appendicitis
+shingles

@@ -1,0 +1,27 @@
+# Copy to redactyl.toml and run: redactyl serve --config redactyl.toml
+# Every key can also be set as an env var: REDACTYL_<KEY> (e.g. REDACTYL_MODEL_DIR).
+
+host = "127.0.0.1"
+port = 8787
+
+# Any OpenAI-compatible API works: OpenRouter, Groq, Together, Azure, a local vLLM...
+openai_upstream = "https://api.openai.com/v1"
+anthropic_upstream = "https://api.anthropic.com/v1"
+
+# Folder with model.onnx (or model.int8.onnx), tokenizer.json, labels.json.
+# Without it only the rule detectors run (no names / addresses / health terms).
+model_dir = "models/redactyl-ner/onnx"
+threshold = 0.5
+
+# "tag" -> [PERSON_1]   |   "synthetic" -> realistic fake names/emails/phones
+mode = "tag"
+
+# Rule names (e.g. "high_entropy", "phone") or entity types (e.g. "IP_ADDRESS") to switch off.
+disabled = []
+# Exact values that should never be redacted (your company name, a public support address...).
+allow = []
+
+fail_closed = true            # if detection crashes, refuse rather than forward unredacted
+passthrough_unknown = false   # forward POST routes redactyl doesn't understand (unredacted!)
+timeout = 600
+log_level = "info"            # logs entity counts only, never values
