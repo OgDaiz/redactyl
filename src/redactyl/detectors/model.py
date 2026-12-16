@@ -140,6 +140,8 @@ class ModelDetector:
                 e += 1
             if sp.entity is Entity.PERSON:
                 s = _trim_person_prefix(text, s, e)
+            elif sp.entity is Entity.ADDRESS:
+                e = _trim_address_suffix(text, s, e)
             if e - s < 2:  # single characters ("I") are noise, never useful PII
                 continue
             out.append(Span(s, e, sp.entity, sp.score, sp.source))
@@ -155,6 +157,24 @@ _LEAD_WORDS = frozenset(
     nana mum mom dad son daughter wife husband girlfriend boyfriend friend partner baby chief engr engr.
     alhaji alhaja mallam yo hey hi hello dear thanks thank to from cc my our your his her their the""".split()
 )
+
+
+_ADDRESS_WORDS = frozenset(
+    """street st road rd avenue ave lane ln way close crescent drive dr court ct place pl boulevard blvd
+    terrace square sq estate layout phase apt apartment flat suite unit floor block plot house rue
+    strasse straße calle via north south east west""".split()
+)
+
+
+def _trim_address_suffix(text: str, s: int, e: int) -> int:
+    """'5 Opebi Road takes' -> '5 Opebi Road' (unless the whole text is lowercase)."""
+    if text.islower():
+        return e
+    while True:
+        m = re.search(r"\s+([a-z][a-z'-]*)$", text[s:e])
+        if not m or m.group(1) in _ADDRESS_WORDS:
+            return e
+        e = s + m.start()
 
 
 def _trim_person_prefix(text: str, s: int, e: int) -> int:

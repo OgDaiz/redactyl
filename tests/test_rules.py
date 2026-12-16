@@ -113,3 +113,11 @@ def test_person_prefix_trim():
 def test_explicit_password_keeps_trailing_punctuation():
     text = "DB pass: hunter2Xy!"
     assert "hunter2Xy!" in {sp.text(text) for sp in det.detect(text)}
+
+
+def test_address_suffix_trim():
+    from redactyl.detectors.model import _trim_address_suffix
+    for text, expect in [("5 Opebi Road takes", "5 Opebi Road"), ("12 Main Street", "12 Main Street"),
+                         ("Flat 4, 19 Elm Grove, apt", "Flat 4, 19 Elm Grove, apt"),
+                         ("8800 sunset blvd apt 12", "8800 sunset blvd apt 12")]:
+        assert text[:_trim_address_suffix(text, 0, len(text))] == expect

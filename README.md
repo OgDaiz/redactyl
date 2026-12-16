@@ -19,7 +19,8 @@ your app ──▶ redactyl (localhost) ──▶ cloud LLM
 
 ```bash
 pip install -e .                      # Python 3.10+
-redactyl serve --model models/redactyl-ner/onnx
+redactyl download-model               # ~41 MB, checksum-verified, into ~/.cache/redactyl
+redactyl serve
 ```
 
 ```bash
@@ -30,13 +31,13 @@ export ANTHROPIC_BASE_URL=http://127.0.0.1:8787/anthropic
 Your existing code now goes through redactyl. To see what would be sent upstream without calling any API:
 
 ```bash
-redactyl redact "I'm Ada Lovelace, DOB 12/10/1985, key sk-proj-abcDEF1234567890ghijKLMN" --model models/redactyl-ner/onnx
+redactyl redact "I'm Ada Lovelace, DOB 12/10/1985, key sk-proj-abcDEF1234567890ghijKLMN"
 # I'm [PERSON_1], DOB [DATE_OF_BIRTH_1], key [API_KEY_1]
 ```
 
 There's also an HTTP endpoint for the same thing: `POST /redactyl/redact {"text": "..."}`. It never forwards anything.
 
-The model weights aren't stored in git. Train them yourself (see [Training](#training-the-model)) or download them from the release / Hugging Face page.
+The model weights aren't stored in git. `redactyl download-model` fetches them from the [v0.1.0 release](https://github.com/OgDaiz/redactyl/releases/tag/v0.1.0), or you can train your own (see [Training](#training-the-model)) and pass `--model path/to/onnx`.
 
 ## What it detects
 

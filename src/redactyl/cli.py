@@ -34,12 +34,25 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("text", nargs="?", help="text to redact (default: read stdin)")
     r.add_argument("--json", action="store_true", help="print JSON including detected spans")
 
+    d = sub.add_parser("download-model", help="download the released model (~41 MB) to the local cache")
+    d.add_argument("--dest", help="where to put it (default: ~/.cache/redactyl/models/<name>)")
+
     a = ap.parse_args(argv)
+    if a.cmd == "download-model":
+        from .download import download_model
+
+        path = download_model(a.dest)
+        print(path)
+        return 0
+
     from .config import Settings
+    from .download import default_model_dir
 
     overrides = {k: getattr(a, k, None) for k in ("model_dir", "mode", "threshold", "host", "port",
                                                      "openai_upstream", "anthropic_upstream")}
     settings = Settings.load(a.config, **overrides)
+    if settings.model_dir is None and (default_model_dir() / "labels.json").exists():
+        settings.model_dir = str(default_model_dir())  # picked up after `redactyl download-model`
     logging.basicConfig(level=settings.log_level.upper(), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     if a.cmd == "serve":
