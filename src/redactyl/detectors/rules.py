@@ -221,7 +221,7 @@ RULES: tuple[Rule, ...] = (
     Rule("spoken_password", Entity.PASSWORD, re.compile(
         r"\b(?:password|passcode|pass code|pin(?: code)?)\s+(?:is|was|=|:)\s*[\"'“]?([^\s\"'”]{4,}?)[\"'”]?(?=[\s,;.!?]*(?:\s|$))", I),
         group=1, validate=_secret_value_ok),
-    Rule("high_entropy", Entity.API_KEY, re.compile(r"(?<![\w/+=-])[A-Za-z0-9_+/=-]{32,256}(?![\w/+=-])"),
+    Rule("high_entropy", Entity.API_KEY, re.compile(r"(?<![\w/+-])[A-Za-z0-9_+/-]{32,256}={0,2}(?![\w/+=-])"),
          validate=_entropy_ok, score=0.7),
     # ---------------- contact / identity ----------------
     Rule("email", Entity.EMAIL, re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")),
@@ -273,8 +273,9 @@ class RuleDetector:
                     continue
                 start, end = m.span(rule.group)
                 # trim trailing sentence punctuation captured by greedy groups
-                while end > start and text[end - 1] in ".,;:!?)]}" and rule.entity not in (
-                    Entity.PRIVATE_KEY,
+                # (explicit "password: X" / "token = X" values keep every character)
+                while end > start and text[end - 1] in ".,;:!?)]}" and rule.name not in (
+                    "private_key", "assigned_password", "assigned_secret", "conn_string",
                 ):
                     end -= 1
                 source = "secret" if rule.entity in SECRET_ENTITIES else "rule"

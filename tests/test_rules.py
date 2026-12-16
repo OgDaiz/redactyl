@@ -95,3 +95,21 @@ def test_compound_secret_names(text, value):
                                   "secret_key = development", "token_count: 12345678"])
 def test_secret_name_false_positives(text):
     assert found(text) == set(), found(text)
+
+
+def test_entropy_rule_stops_at_equals():
+    key = "sk-" + "proj-8fJk2LmQ9xZp4RtY7vBn3HsW1cDe6GaU"
+    text = f"OPENAI_API_KEY={key}"
+    assert {sp.text(text) for sp in det.detect(text)} == {key}
+
+
+def test_person_prefix_trim():
+    from redactyl.detectors.model import _trim_person_prefix
+    for text, expect in [("coworker Yusuf", "Yusuf"), ("Employee Marcus Whitfield", "Marcus Whitfield"),
+                         ("yo jake", "jake"), ("Pastor Okeke", "Okeke"), ("Ada Lovelace", "Ada Lovelace")]:
+        assert text[_trim_person_prefix(text, 0, len(text)):] == expect
+
+
+def test_explicit_password_keeps_trailing_punctuation():
+    text = "DB pass: hunter2Xy!"
+    assert "hunter2Xy!" in {sp.text(text) for sp in det.detect(text)}

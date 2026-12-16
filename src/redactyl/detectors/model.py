@@ -11,6 +11,7 @@ stays light and CPU-only. A model directory contains:
 from __future__ import annotations
 
 import json
+import re
 import os
 from pathlib import Path
 
@@ -137,5 +138,33 @@ class ModelDetector:
                 s -= 1
             while e < len(text) and text[e].isalnum():
                 e += 1
+            if sp.entity is Entity.PERSON:
+                s = _trim_person_prefix(text, s, e)
+            if e - s < 2:  # single characters ("I") are noise, never useful PII
+                continue
             out.append(Span(s, e, sp.entity, sp.score, sp.source))
         return out
+
+
+# Words the model sometimes pulls into a name span: "coworker Yusuf", "yo jake", "Pastor Okeke".
+# The title/role itself is not identifying, so leave it visible to the LLM.
+_LEAD_WORDS = frozenset(
+    """employee coworker co-worker colleague manager boss client customer patient pt tenant landlord
+    applicant candidate witness doctor dr dr. mr mr. mrs mrs. ms ms. miss mx prof prof. professor sir madam
+    pastor rev rev. reverend father mother sister brother aunt auntie uncle cousin grandma grandpa granny
+    nana mum mom dad son daughter wife husband girlfriend boyfriend friend partner baby chief engr engr.
+    alhaji alhaja mallam yo hey hi hello dear thanks thank to from cc my our your his her their the""".split()
+)
+
+
+def _trim_person_prefix(text: str, s: int, e: int) -> int:
+    while True:
+        m = re.match(r"([^\s]+)\s+", text[s:e])
+        if not m:
+            return s
+        word = m.group(1)
+        rest = text[s + m.end() : e]
+        if word.casefold() in _LEAD_WORDS or (word[:1].islower() and rest[:1].isupper()):
+            s += m.end()
+        else:
+            return s

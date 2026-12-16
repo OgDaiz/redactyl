@@ -92,6 +92,30 @@ python training/evaluate.py --model models/redactyl-ner/onnx --data training/eva
 - **Base model:** `distilbert-base-cased` (Apache-2.0) by default, chosen for CPU speed. Use `--base` to try `bert-base-multilingual-cased` for non-English text, or a larger encoder for accuracy.
 - **Metrics:** `evaluate.py` reports per-entity precision/recall/F1, and also **leak rate**: the share of sensitive characters that would still reach the cloud. For a privacy tool, that's the number to watch.
 
+## Results (v0.1 model)
+
+`redactyl-ner` v0.1: `distilbert-base-cased`, 625 steps (half an epoch over 20k examples) on a laptop CPU, int8 ONNX, threshold 0.5.
+
+| | Synthetic test (2,000, unseen names/terms) | Hand-written prompts (30) |
+|---|---|---|
+| **Leak rate** (sensitive chars that still reach the cloud) | **0.12%** | **1.8%** (rules only: 70%) |
+| Over-redaction (non-sensitive chars redacted) | 3.0% | 3.7% |
+| Exact-span F1, all types | 0.98 | 0.88 |
+| PERSON F1 | 1.00 | 0.88 |
+| MEDICAL_CONDITION F1 | 0.92 | 0.75 |
+| MEDICATION F1 | 1.00 | 0.91 |
+| ADDRESS F1 | 1.00 | 0.83 |
+| Latency (rules + model, one CPU) | ~32 ms / prompt | ~33 ms / prompt |
+
+How to read this:
+- The synthetic numbers are optimistic, because the test set comes from the same templates (with unseen values).
+- The hand-written set is small (30 prompts, 62 entities), so treat it as a sanity check, not a benchmark.
+- Most "false positives" there are real health terms that weren't labeled ("blood pressure", "fever", "statins").
+- Remaining misses: a username in a git author line (`kwame.asante`), and a surname right after a title ("Pastor Okeke").
+- The model generalizes beyond its vocabulary lists. For example, it caught "hydroxyurea", which isn't in `training/vocab`.
+
+The threshold was chosen to minimize leaks: raising it to 0.8 cuts a little over-redaction but raises the leak rate to 2.9%. A longer run (e.g. `--epochs 2` on a GPU), more template variety and real annotated data are the obvious next improvements. Contributions welcome.
+
 ## Limitations (read before relying on it)
 
 - **No redactor is perfect.** The model can miss unusual names, indirect identifiers ("the only cardiologist in Oyo town") and PII inside images or files, which pass through untouched. Use redactyl to reduce exposure, not as a compliance guarantee.

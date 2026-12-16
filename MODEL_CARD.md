@@ -27,7 +27,7 @@ The test split uses **held-out** names, conditions and medications, so the score
 
 ## Evaluation
 
-See the redactyl repo README for current numbers (`training/evaluate.py`). Two sets are reported:
+v0.1 (625 CPU steps, int8, threshold 0.5): leak rate 0.12% on the synthetic held-out test, 1.8% on 30 hand-written prompts (exact-span F1 0.98 / 0.88), about 32 ms per prompt on one CPU. Full table in the redactyl README. Two sets are reported:
 
 - `data/test.jsonl`: synthetic, held-out vocabulary.
 - `training/eval/realistic.jsonl`: 30 hand-written prompts in styles the templates don't cover. This is small and only a sanity check.
